@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kartlar">
+<meta name="theme-color" content="#15122B">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" id="ti" href="">
+<title>Kartlar</title>
+<style>
+:root{--bg:#15122B;--sf:#221E42;--sf2:#2D2856;--tx:#F3F0FF;--mu:#9E98C7;--mint:#3DDBC0;--amb:#FFB547;--red:#FF6B8A;--fr:#ECE7FF;--bk:#BDF3E5;--ink:#1A1633;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);overflow:hidden;overscroll-behavior:none;touch-action:manipulation;font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.view{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(var(--sat) + 14px) 18px calc(var(--sab) + 16px)}
+.view.on{display:flex}
+h1{font-size:32px;margin:6px 0 14px;letter-spacing:-.5px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.bar h2{font-size:18px;margin:0;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:14px;background:var(--sf);font-size:22px;display:grid;place-items:center}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 12px}
+.tile{display:flex;align-items:center;gap:12px;background:var(--sf);border-radius:20px;padding:16px;margin-bottom:10px;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile .n{flex:1;min-width:0}
+.tile b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{color:var(--mu);font-size:14px}
+.tile.all{background:linear-gradient(135deg,#4B3FA8,#2E7D8C)}
+.tile.all span{color:#D8D3FF}
+.tile .ib{background:rgba(255,255,255,.1);width:40px;height:40px;font-size:18px}
+.row{display:flex;gap:10px;padding-top:8px}
+.btn{flex:1;height:54px;border-radius:18px;font-weight:700;font-size:16px;background:var(--sf2);transition:transform .1s}
+.btn:active{transform:scale(.95)}
+.btn.p{background:var(--mint);color:var(--ink)}
+.btn.a{background:var(--amb);color:var(--ink)}
+.btn.d{background:rgba(255,107,138,.16);color:var(--red)}
+.empty{color:var(--mu);text-align:center;padding:40px 20px;line-height:1.5}
+.item{background:var(--sf);border-radius:18px;padding:14px;margin-bottom:10px}
+.item b{display:block;font-size:16px}
+.item i{display:block;font-style:normal;color:var(--mu);font-size:14px;margin:2px 0}
+.item .m{font-size:12px;color:var(--mu);margin-top:4px}
+.item .row{padding-top:10px}
+.item .btn{height:40px;font-size:14px;border-radius:12px}
+.prog{flex:1;text-align:center;font-weight:700;font-size:15px}
+.prog small{display:block;color:var(--mu);font-weight:500;font-size:12px}
+.stage{flex:1;display:flex;flex-direction:column;padding:12px 0;min-height:0;perspective:1400px}
+.cw{flex:1;min-height:0;animation:enter .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes enter{from{opacity:0;transform:translateX(44px) scale(.95)}to{opacity:1;transform:none}}
+.card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.8,.3,1)}
+.card.nt{transition:none}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28px;padding:28px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:var(--ink);-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow-y:auto;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.face.f{background:var(--fr)}
+.face.b{background:var(--bk);transform:rotateY(180deg)}
+.face .t{font-size:30px;font-weight:800;line-height:1.2;word-break:break-word;letter-spacing:-.3px}
+.face .s{margin-top:14px;font-size:18px;line-height:1.4;opacity:.72;word-break:break-word}
+.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;opacity:.5}
+.acts{display:flex;gap:8px;transition:opacity .25s,transform .25s}
+.acts.hide{opacity:0;pointer-events:none;transform:translateY(12px)}
+.acts .btn{height:58px;font-size:15px}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.done big{font-size:64px}
+.done h2{margin:0;font-size:26px}
+.done p{color:var(--mu);margin:0 0 18px}
+.done .row{width:100%}
+.ov{position:fixed;inset:0;background:rgba(5,3,20,.6);display:none;align-items:flex-end;z-index:20}
+.ov.on{display:flex}
+.sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--sf);border-radius:28px 28px 0 0;padding:20px 18px calc(var(--sab) + 18px);animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.sheet label{display:block;font-size:13px;color:var(--mu);margin:12px 0 6px}
+.sheet .box{border-radius:18px;background:var(--sf2);padding:2px 12px 12px;margin-top:12px}
+.sheet .box>b{display:block;font-size:14px;padding-top:12px}
+input,textarea,select{width:100%;background:var(--bg);border:2px solid transparent;border-radius:14px;padding:12px 14px;font-size:17px;outline:none;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--mint)}
+textarea{resize:none;height:72px}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translate(-50%,20px);background:var(--tx);color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="view on" id="home">
+  <h1>Kartlarım</h1>
+  <div class="scroll" id="hl"></div>
+  <div class="row">
+    <button class="btn" id="addG">+ Ders grubu</button>
+    <button class="btn p" id="addC">+ Yeni kart</button>
+  </div>
+</section>
+
+<section class="view" id="manage">
+  <div class="bar">
+    <button class="ib" id="mBack">‹</button>
+    <h2 id="mTitle"></h2>
+    <button class="ib" id="mAdd">+</button>
+  </div>
+  <div class="scroll" id="ml" style="margin-top:10px"></div>
+  <div class="row" id="mGrp"><button class="btn d" id="delG">Bu ders grubunu sil</button></div>
+</section>
+
+<section class="view" id="study">
+  <div class="bar">
+    <button class="ib" id="sClose">✕</button>
+    <div class="prog" id="sProg"></div>
+    <button class="ib" id="sAdd">+</button>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="acts hide" id="acts">
+    <button class="btn p" id="bKnow">Bunu Bildim</button>
+    <button class="btn a" id="bAgain">Tekrar Sor</button>
+    <button class="btn" id="bNext">Sonraki Kart</button>
+  </div>
+</section>
+
+<div class="ov" id="eo"><div class="sheet">
+  <h3 id="eT">Yeni kart</h3>
+  <label>Ders grubu</label>
+  <select id="eG"></select>
+  <div class="box"><b>Ön yüz</b>
+    <label>Başlık</label><input id="fT" maxlength="200" autocomplete="off">
+    <label>Alt metin (isteğe bağlı)</label><textarea id="fS"></textarea></div>
+  <div class="box"><b>Arka yüz</b>
+    <label>Başlık</label><input id="bT" maxlength="200" autocomplete="off">
+    <label>Alt metin (isteğe bağlı)</label><textarea id="bS"></textarea></div>
+  <div class="row" style="padding-top:16px">
+    <button class="btn" id="eX">Vazgeç</button>
+    <button class="btn p" id="eSave">Kaydet</button>
+  </div>
+</div></div>
+
+<div class="ov" id="go"><div class="sheet">
+  <h3>Yeni ders grubu</h3>
+  <input id="gN" maxlength="40" placeholder="Örn. İngilizce" autocomplete="off">
+  <div class="row" style="padding-top:16px">
+    <button class="btn" id="gX">Vazgeç</button>
+    <button class="btn p" id="gSave">Oluştur</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+// İkon (canvas ile üretilir)
+try{
+  var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#4B3FA8');g.addColorStop(1,'#15122B');
+  x.fillStyle=g;x.fillRect(0,0,180,180);
+  function rr(px,py,w,h,r,col,rot){x.save();x.translate(90,90);x.rotate(rot);x.fillStyle=col;x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.fill();x.restore()}
+  rr(-50,-62,100,124,18,'#BDF3E5',.22);
+  rr(-50,-62,100,124,18,'#ECE7FF',-.14);
+  x.fillStyle='#1A1633';x.fillRect(66,66,48,8);x.fillRect(66,84,32,8);
+  document.getElementById('ti').href=c.toDataURL('image/png');
+}catch(e){}
+
+var $=function(s){return document.querySelector(s)};
+var KEY='kartlar-v1';
+var S={groups:[],cards:[]};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.groups&&p.cards)S=p}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: depolama dolu olabilir')}}
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36)}
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function card(id){return S.cards.filter(function(c){return c.id===id})[0]}
+function group(id){return S.groups.filter(function(g){return g.id===id})[0]}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1800)}
+function show(v){['home','manage','study'].forEach(function(n){$('#'+n).classList.toggle('on',n===v)});cur=v}
+var cur='home',mGid='all',ses=null,editing=null;
+
+// ANA SAYFA
+function renderHome(){
+  var h='<div class="tile all" data-s="all"><div class="n"><b>Tüm Kartlar (Karışık)</b><span>'+S.cards.length+' kart · tüm gruplar</span></div></div>';
+  S.groups.forEach(function(g){
+    var n=S.cards.filter(function(c){return c.gid===g.id}).length;
+    h+='<div class="tile" data-s="'+g.id+'"><div class="n"><b>'+esc(g.name)+'</b><span>'+n+' kart</span></div><button class="ib" data-m="'+g.id+'" aria-label="Kartları yönet">✎</button></div>';
+  });
+  if(!S.groups.length)h+='<div class="empty">Henüz ders grubu yok.<br>Başlamak için “+ Ders grubu” düğmesine dokun.</div>';
+  else h+='<div class="tile" data-m="all" style="justify-content:center;background:transparent;border:2px dashed var(--sf2)"><span>Tüm kartları yönet</span></div>';
+  $('#hl').innerHTML=h;
+}
+$('#hl').addEventListener('click',function(e){
+  var m=e.target.closest('[data-m]');if(m){openManage(m.dataset.m);return}
+  var s=e.target.closest('[data-s]');if(s)startStudy(s.dataset.s);
+});
+
+// YÖNETİM
+function openManage(gid){mGid=gid;renderManage();show('manage')}
+function renderManage(){
+  var list=S.cards.filter(function(c){return mGid==='all'||c.gid===mGid});
+  $('#mTitle').textContent=mGid==='all'?'Tüm kartlar':group(mGid).name;
+  $('#mGrp').style.display=mGid==='all'?'none':'flex';
+  var h='';
+  list.slice().reverse().forEach(function(c){
+    var g=group(c.gid);
+    h+='<div class="item"><b>'+esc(c.ft)+'</b>'+(c.fs?'<i>'+esc(c.fs)+'</i>':'')+'<i style="color:var(--mint)">→ '+esc(c.bt)+'</i>'+(mGid==='all'&&g?'<div class="m">'+esc(g.name)+'</div>':'')+
+      '<div class="row"><button class="btn" data-e="'+c.id+'">Düzenle</button><button class="btn d" data-d="'+c.id+'">Sil</button></div></div>';
+  });
+  $('#ml').innerHTML=h||'<div class="empty">Bu havuzda kart yok.<br>Sağ üstteki + ile ilk kartını ekle.</div>';
+}
+$('#ml').addEventListener('click',function(e){
+  var ed=e.target.closest('[data-e]');if(ed){openEditor(ed.dataset.e);return}
+  var dl=e.target.closest('[data-d]');
+  if(dl&&confirm('Bu kart silinsin mi?')){
+    S.cards=S.cards.filter(function(c){return c.id!==dl.dataset.d});save();renderManage();toast('Kart silindi');
+  }
+});
+$('#mBack').onclick=function(){renderHome();show('home')};
+$('#mAdd').onclick=function(){openEditor(null,mGid)};
+$('#delG').onclick=function(){
+  var g=group(mGid);if(!g)return;
+  var n=S.cards.filter(function(c){return c.gid===g.id}).length;
+  if(confirm('“'+g.name+'” grubu ve içindeki '+n+' kart silinsin mi?')){
+    S.cards=S.cards.filter(function(c){return c.gid!==g.id});
+    S.groups=S.groups.filter(function(x){return x.id!==g.id});save();renderHome();show('home');toast('Grup silindi');
+  }
+};
+
+// GRUP EKLE
+function openG(){$('#gN').value='';$('#go').classList.add('on');setTimeout(function(){$('#gN').focus()},200)}
+$('#addG').onclick=openG;
+$('#gX').onclick=function(){$('#go').classList.remove('on')};
+$('#gSave').onclick=function(){
+  var n=$('#gN').value.trim();if(!n){toast('Grup adı yaz');return}
+  S.groups.push({id:uid(),name:n});save();$('#go').classList.remove('on');renderHome();toast('Grup oluşturuldu');
+};
+
+// KART EDİTÖRÜ
+function openEditor(id,gid){
+  if(!S.groups.length){toast('Önce bir ders grubu oluştur');openG();return}
+  editing=id||null;var c=id?card(id):null;
+  $('#eT').textContent=c?'Kartı düzenle':'Yeni kart';
+  $('#eG').innerHTML=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join('');
+  var dg=c?c.gid:(gid&&gid!=='all'?gid:(ses&&ses.pool!=='all'&&cur==='study'?ses.pool:S.groups[0].id));
+  $('#eG').value=dg;
+  $('#fT').value=c?c.ft:'';$('#fS').value=c?c.fs:'';$('#bT').value=c?c.bt:'';$('#bS').value=c?c.bs:'';
+  $('#eo').classList.add('on');
+}
+$('#addC').onclick=function(){openEditor(null)};
+$('#eX').onclick=function(){$('#eo').classList.remove('on')};
+$('#eSave').onclick=function(){
+  var ft=$('#fT').value.trim(),bt=$('#bT').value.trim();
+  if(!ft||!bt){toast('Ön ve arka yüz başlığı gerekli');return}
+  var d={gid:$('#eG').value,ft:ft,fs:$('#fS').value.trim(),bt:bt,bs:$('#bS').value.trim()};
+  if(editing){var c=card(editing);for(var k in d)c[k]=d[k];save();toast('Güncellendi');if(cur==='study')paint(true)}
+  else{var n=d;n.id=uid();S.cards.push(n);save();addToSession(n);toast('Kart kaydedildi')}
+  $('#eo').classList.remove('on');
+  if(cur==='manage')renderManage();else if(cur==='home')renderHome();
+};
+
+// ÇALIŞMA
+function startStudy(pool){
+  var ids=S.cards.filter(function(c){return pool==='all'||c.gid===pool}).map(function(c){return c.id});
+  if(!ids.length){toast('Bu havuzda kart yok');return}
+  ses={pool:pool,q:shuffle(ids),i:0,known:{}};show('study');paint();
+}
+function addToSession(c){
+  if(!ses||(ses.pool!=='all'&&ses.pool!==c.gid))return;
+  var lo=Math.min(ses.i+1,ses.q.length),pos=lo+Math.floor(Math.random()*(ses.q.length-lo+1));
+  ses.q.splice(pos,0,c.id);
+  if(cur==='study')paint();
+}
+function paint(keep){
+  var st=$('#stage'),a=$('#acts');
+  while(ses.i<ses.q.length&&!card(ses.q[ses.i]))ses.q.splice(ses.i,1);
+  var total=ses.q.length,known=Object.keys(ses.known).length;
+  if(ses.i>=total){
+    $('#sProg').innerHTML='Tur bitti';a.classList.add('hide');
+    st.innerHTML='<div class="done"><big>🎉</big><h2>Tur tamamlandı</h2><p>'+known+' / '+total+' kartı bildim olarak işaretledin.</p><div class="row"><button class="btn" id="dHome">Ana sayfa</button><button class="btn p" id="dNew">Yeni tur</button></div></div>';
+    $('#dHome').onclick=function(){renderHome();show('home')};
+    $('#dNew').onclick=function(){startStudy(ses.pool)};
+    return;
+  }
+  var c=card(ses.q[ses.i]);
+  $('#sProg').innerHTML=(ses.i+1)+' / '+total+'<small>'+known+' bildim</small>';
+  var html='<div class="face f"><div class="t">'+esc(c.ft)+'</div>'+(c.fs?'<div class="s">'+esc(c.fs)+'</div>':'')+'<div class="hint">Çevirmek için dokun</div></div>'+
+    '<div class="face b"><div class="t">'+esc(c.bt)+'</div>'+(c.bs?'<div class="s">'+esc(c.bs)+'</div>':'')+'</div>';
+  var el=st.querySelector('.card');
+  if(keep&&el){el.innerHTML=html;return}
+  st.innerHTML='<div class="cw"><div class="card" id="cd">'+html+'</div></div>';
+  a.classList.add('hide');
+  $('#cd').onclick=function(){
+    var cd=$('#cd');var f=cd.classList.toggle('flip');
+    a.classList.toggle('hide',!f);
+  };
+}
+function advance(){ses.i++;paint()}
+$('#bKnow').onclick=function(){if(ses.i<ses.q.length){ses.known[ses.q[ses.i]]=1;advance()}};
+$('#bNext').onclick=function(){if(ses.i<ses.q.length)advance()};
+$('#bAgain').onclick=function(){
+  if(ses.i>=ses.q.length)return;
+  var id=ses.q.splice(ses.i,1)[0];delete ses.known[id];
+  var pos=Math.min(ses.q.length,ses.i+2+Math.floor(Math.random()*3));
+  ses.q.splice(pos,0,id);paint();
+};
+$('#sClose').onclick=function(){renderHome();show('home')};
+$('#sAdd').onclick=function(){openEditor(null)};
+
+renderHome();
+})();
+</script>
+</body>
+</html>
